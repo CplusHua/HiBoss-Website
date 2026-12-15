@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiBoss 产品说明</title>
+<meta name="description" content="HiBoss product documentation: an MCP server that lets AI coding agents phone you over SIP when they need a decision, with local speech recognition and synthesis on macOS and Windows.">
+<meta property="og:title" content="HiBoss">
+<meta property="og:description" content="An MCP server that lets AI coding agents phone you over SIP when they need a decision.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<script>
+(function () {
+  var lang = null;
+  try { lang = localStorage.getItem("hiboss-lang"); } catch (e) {}
+  if (lang !== "zh" && lang !== "en") {
+    var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    lang = String(prefs[0]).toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+  }
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+})();
+</script>
+<style>
+:root {
+  --bg: #ffffff; --panel: #f6f8fb; --fg: #0f172a; --muted: #556070; --line: #e2e7ef;
+  --accent: #1f5eff; --code-bg: #0f172a; --code-fg: #e2e8f0; --side: 248px; --top: 58px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f17; --panel: #111826; --fg: #e5e7eb; --muted: #9aa4b2; --line: #1f2937; --accent: #6b93ff; --code-bg: #070a10; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top) + 16px); }
+body { margin: 0; font: 15.5px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; color: var(--fg); background: var(--bg); }
+html[data-lang="zh"] [lang="en"], html[data-lang="en"] [lang="zh"] { display: none !important; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; }
+:not(pre) > code { background: var(--panel); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; word-break: break-word; }
+
+.top { position: sticky; top: 0; z-index: 20; height: var(--top); display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--fg); }
+.brand:hover { text-decoration: none; }
+.logo { display: grid; line-height: 0; }
+.doc-label { color: var(--muted); font-size: 14px; padding-left: 14px; border-left: 1px solid var(--line); }
+.top .spacer { flex: 1; }
+.top .links { display: flex; gap: 18px; font-size: 14px; }
+.top .links a { color: var(--muted); }
+.lang { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 7px; padding: 4px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.lang:hover { border-color: var(--accent); }
+@media (max-width: 720px) { .doc-label, .top .links { display: none; } }
+
+.layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+aside { position: sticky; top: var(--top); height: calc(100vh - var(--top)); overflow-y: auto; padding: 28px 12px 40px 24px; border-right: 1px solid var(--line); font-size: 14px; }
+aside ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+aside li { counter-increment: toc; }
+aside a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
+aside a::before { content: counter(toc) ". "; opacity: .7; }
+aside a:hover { color: var(--fg); background: var(--panel); text-decoration: none; }
+aside a.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } aside { display: none; } }
+
+main { padding: 40px 56px 80px; min-width: 0; }
+@media (max-width: 720px) { main { padding: 28px 20px 64px; } }
+.doc { max-width: 860px; counter-reset: sec; }
+h1 { font-size: 34px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.015em; }
+.tagline { font-size: 17px; color: var(--muted); margin: 0 0 28px; }
+.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0 0 18px; }
+.meta div { padding: 12px 16px; border-right: 1px solid var(--line); }
+.meta div:last-child { border-right: 0; }
+.meta dt { font-size: 12.5px; color: var(--muted); }
+.meta dd { margin: 2px 0 0; font-weight: 600; font-size: 14.5px; }
+@media (max-width: 720px) { .meta { grid-template-columns: 1fr 1fr; } .meta div:nth-child(2) { border-right: 0; } .meta div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.btn { display: inline-block; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid var(--line); color: var(--fg); }
+.btn:hover { text-decoration: none; border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+section { padding-top: 44px; counter-increment: sec; }
+h2 { font-size: 23px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); letter-spacing: -0.01em; }
+h2::before { content: counter(sec) ". "; color: var(--accent); }
+h3 { font-size: 17px; margin: 26px 0 8px; }
+p { margin: 0 0 14px; }
+ul, ol.steps { margin: 0 0 14px; padding-left: 22px; }
+li { margin: 4px 0; }
+
+pre { background: var(--code-bg); color: var(--code-fg); border-radius: 9px; padding: 14px 18px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; line-height: 1.6; }
+pre .c { color: #64748b; }
+
+.table { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 9px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--panel); font-weight: 600; font-size: 13px; color: var(--muted); white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+td.wrap { white-space: normal; }
+
+.flow { display: flex; align-items: stretch; margin: 4px 0 18px; }
+.node { flex: 1 1 0; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 12px 10px; text-align: center; }
+.node b { display: block; font-size: 14.5px; }
+.node span { color: var(--muted); font-size: 12.5px; }
+.arrow { display: grid; place-items: center; padding: 0 8px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.3; }
+.arrow::after { content: "→"; display: block; font-size: 16px; }
+@media (max-width: 720px) { .flow { flex-direction: column; } .arrow { padding: 6px 0; } .arrow::after { content: "↓"; } }
+
+footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 22px; color: var(--muted); font-size: 13.5px; }
+footer p { margin: 0 0 6px; }
+footer a { color: var(--muted); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="../">
+    <span class="logo"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs>
+    <linearGradient id="hb-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#1840d0"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#hb-b)"/>
+  <path d="M13.5 44.5 L15.5 23 L24.5 33 L32 17 L39.5 33 L48.5 23 L50.5 44.5 Z" fill="#ffc83d" stroke="#ffc83d" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="15.5" cy="20.5" r="3" fill="#ffc83d"/>
+  <circle cx="32" cy="14.5" r="3" fill="#ffc83d"/>
+  <circle cx="48.5" cy="20.5" r="3" fill="#ffc83d"/>
+  <path d="M18.5 38.5 H21.5 L23.5 35 L26 42 L28.5 31.5 L31 44 L33.5 32.5 L36 41 L38.5 35.5 L40.5 38.5 H45.5" fill="none" stroke="#14308f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="13.5" y="48" width="37" height="4.5" rx="2.25" fill="#fff"/></svg></span>
+    HiBoss
+  </a>
+  <span class="doc-label"><span lang="zh">产品说明</span><span lang="en">Product documentation</span></span>
+  <span class="spacer"></span>
+  <nav class="links">
+    <a href="../"><span lang="zh">首页</span><span lang="en">Home</span></a>
+    <a href="https://github.com/CplusHua/HiBoss-Releases/releases"><span lang="zh">下载</span><span lang="en">Downloads</span></a>
+    <a href="https://github.com/CplusHua/homebrew-hiboss">Homebrew</a>
+  </nav>
+  <button class="lang" id="lang" type="button" aria-label="Switch language"><span lang="zh">English</span><span lang="en">中文</span></button>
+</header>
+
+<div class="layout">
+<aside>
+  <ol id="toc">
+    <li><a href="#overview"><span lang="zh">产品概述</span><span lang="en">Overview</span></a></li>
+    <li><a href="#name"><span lang="zh">名称由来</span><span lang="en">About the name</span></a></li>
+    <li><a href="#architecture"><span lang="zh">系统架构</span><span lang="en">Architecture</span></a></li>
+    <li><a href="#features"><span lang="zh">功能说明</span><span lang="en">Features</span></a></li>
+    <li><a href="#requirements"><span lang="zh">运行环境</span><span lang="en">Requirements</span></a></li>
+    <li><a href="#deliverables"><span lang="zh">交付物清单</span><span lang="en">Deliverables</span></a></li>
+    <li><a href="#install"><span lang="zh">安装</span><span lang="en">Installation</span></a></li>
+    <li><a href="#configure"><span lang="zh">配置</span><span lang="en">Configuration</span></a></li>
+    <li><a href="#agents"><span lang="zh">接入 AI 代理</span><span lang="en">Agent integration</span></a></li>
+    <li><a href="#mcp"><span lang="zh">MCP 接口</span><span lang="en">MCP interface</span></a></li>
+    <li><a href="#cli"><span lang="zh">命令行参考</span><span lang="en">CLI reference</span></a></li>
+    <li><a href="#maintenance"><span lang="zh">升级与卸载</span><span lang="en">Upgrade and removal</span></a></li>
+    <li><a href="#security"><span lang="zh">安全与隐私</span><span lang="en">Security and privacy</span></a></li>
+    <li><a href="#troubleshooting"><span lang="zh">故障排查</span><span lang="en">Troubleshooting</span></a></li>
+    <li><a href="#licenses"><span lang="zh">第三方组件与许可</span><span lang="en">Third-party licenses</span></a></li>
+    <li><a href="#changelog"><span lang="zh">版本记录</span><span lang="en">Release history</span></a></li>
+  </ol>
+</aside>
+
+<main>
+<div class="doc">
+
+<h1>HiBoss</h1>
+<p class="tagline">
+  <span lang="zh">AI 编程代理的电话请示服务：需要你决策时，代理通过 SIP 线路致电，语音汇报并接收你的口头指示。</span>
+  <span lang="en">A phone line from your AI coding agents to you: when a decision is needed, the agent calls over SIP, reports by voice and takes your spoken instructions.</span>
+</p>
+<dl class="meta">
+  <div><dt><span lang="zh">当前版本</span><span lang="en">Version</span></dt><dd>0.1.3</dd></div>
+  <div><dt><span lang="zh">发布日期</span><span lang="en">Released</span></dt><dd>2026-12-15</dd></div>
+  <div><dt><span lang="zh">支持平台</span><span lang="en">Platforms</span></dt><dd>macOS · Windows</dd></div>
+  <div><dt><span lang="zh">接口协议</span><span lang="en">Interfaces</span></dt><dd>MCP · SIP</dd></div>
+</dl>
+<div class="actions">
+  <a class="btn primary" href="#install"><span lang="zh">安装指南</span><span lang="en">Install guide</span></a>
+  <a class="btn" href="https://github.com/CplusHua/HiBoss-Releases/releases"><span lang="zh">下载发布包</span><span lang="en">Download packages</span></a>
+</div>
+
+<section id="overview">
+  <h2><span lang="zh">产品概述</span><span lang="en">Overview</span></h2>
+  <p lang="zh">HiBoss 是一个 MCP（Model Context Protocol）服务，供 Claude Code、Codex、OpenCode 等 AI 编程代理调用。代理在长时间无人值守的工作中遇到必须由用户决策的事项时，通过 HiBoss 拨打用户手机，以语音说明情况；用户直接口头答复或按键选择，HiBoss 将答复转写为文字返回给代理，代理据此继续工作。</p>
+  <p lang="en">HiBoss is an MCP (Model Context Protocol) server for AI coding agents such as Claude Code, Codex and OpenCode. When an agent working unattended reaches a decision only the user can make, it phones the user through HiBoss and explains the situation by voice. The user answers by speaking or by pressing a key; HiBoss transcribes the answer and returns it to the agent, which carries on.</p>
+  <p lang="zh">HiBoss 内置 SIP 用户代理，通过用户自有的 SIP 线路呼叫；语音识别与语音合成均在本机完成。整个通话链路不依赖任何第三方通话服务或云端语音服务，也不需要 API Key。</p>
+  <p lang="en">HiBoss has a built-in SIP user agent and calls over the user's own SIP line. Speech recognition and synthesis run on the local machine. No third-party calling or cloud speech service is involved, and no API key is needed.</p>
+</section>
+
+<section id="name">
+  <h2><span lang="zh">名称由来</span><span lang="en">About the name</span></h2>
+  <p lang="zh">HiBoss 取自下属打电话请示工作时的第一句话：“喂，老板”。</p>
+  <p lang="en">HiBoss comes from the first words of an employee calling in for a decision: "Hi, boss."</p>
+  <p lang="zh">在 HiBoss 的设定中，AI 代理是替你工作的员工，你是拍板的老板。员工自主推进日常工作，遇到回滚线上版本、发布上线、花钱扩容这类需要老板定夺的事项时，打电话请示：“老板，新版本上线后支付失败率涨到了 3%，要不要先回滚？”你一句话答复，员工照办，继续干活。</p>
+  <p lang="en">In HiBoss, the AI agent is the employee doing the work and you are the boss who signs off. The employee moves the routine work forward on its own, and when something needs the boss, such as rolling back production, shipping a release or paying for more capacity, it calls: "Boss, failed payments hit 3% after the new release went live. Should I roll back?" You answer in a sentence, and it gets on with the job.</p>
+  <p lang="zh">HiBoss 让每一位使用者都成为老板：不必守在屏幕前盯着进度，只在真正需要你的时候接一个电话。</p>
+  <p lang="en">HiBoss makes every user the boss: no need to watch the screen, just take a call when you are actually needed.</p>
+</section>
+
+<section id="architecture">
+  <h2><span lang="zh">系统架构</span><span lang="en">Architecture</span></h2>
+  <div class="flow">
+    <div class="node"><b><span lang="zh">AI 代理</span><span lang="en">AI agent</span></b><span>Claude Code · Codex · OpenCode</span></div>
+    <div class="arrow">MCP · stdio</div>
+    <div class="node"><b>hiboss</b><span lang="zh">SIP 用户代理 · 本地语音</span><span lang="en">SIP UA · local speech</span></div>
+    <div class="arrow">SIP / RTP</div>
+    <div class="node"><b><span lang="zh">SIP 服务</span><span lang="en">SIP service</span></b><span lang="zh">如 dongie-ims</span><span lang="en">e.g. dongie-ims</span></div>
+    <div class="arrow"><span lang="zh">电话网络</span><span lang="en">Phone network</span></div>
+    <div class="node"><b><span lang="zh">用户手机</span><span lang="en">User's phone</span></b><span>VoLTE</span></div>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">组件</span><span lang="en">Component</span></th><th><span lang="zh">说明</span><span lang="en">Description</span></th></tr></thead>
+    <tbody>
+      <tr><td><span lang="zh">MCP 服务</span><span lang="en">MCP server</span></td><td class="wrap"><span lang="zh">每个代理会话启动一个 <code>hiboss mcp</code> 进程，通过标准输入输出与代理通信。</span><span lang="en">Each agent session starts one <code>hiboss mcp</code> process, which talks to the agent over standard input and output.</span></td></tr>
+      <tr><td><span lang="zh">SIP 用户代理</span><span lang="en">SIP user agent</span></td><td class="wrap"><span lang="zh">SIP over UDP，摘要认证，语音编码 G.711 A-law（8 kHz），支持 RFC 4733 按键事件。</span><span lang="en">SIP over UDP with digest authentication, G.711 A-law audio at 8 kHz, and RFC 4733 key events.</span></td></tr>
+      <tr><td><span lang="zh">语音合成</span><span lang="en">Speech synthesis</span></td><td class="wrap"><span lang="zh">Kokoro-82M v1.1-zh，支持中英文混读；按句合成，播放当前句时同步合成下一句。</span><span lang="en">Kokoro-82M v1.1-zh, mixed Chinese and English; synthesized sentence by sentence, the next one while the current one plays.</span></td></tr>
+      <tr><td><span lang="zh">语音识别</span><span lang="en">Speech recognition</span></td><td class="wrap"><span lang="zh">SenseVoice Small（int8），直接识别电话音频，支持中文、英文、日语、韩语、粤语。</span><span lang="en">SenseVoice Small (int8) on telephone audio; Chinese, English, Japanese, Korean and Cantonese.</span></td></tr>
+      <tr><td><span lang="zh">推理引擎</span><span lang="en">Inference engine</span></td><td class="wrap"><span lang="zh">sherpa-onnx（含 ONNX Runtime），以动态库形式在进程内加载。模型在呼叫振铃期间加载，挂断后释放。</span><span lang="en">sherpa-onnx with ONNX Runtime, loaded in process as a dynamic library. Models load while the phone rings and are freed after hang-up.</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="features">
+  <h2><span lang="zh">功能说明</span><span lang="en">Features</span></h2>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">功能</span><span lang="en">Feature</span></th><th><span lang="zh">说明</span><span lang="en">Description</span></th></tr></thead>
+    <tbody>
+      <tr><td><span lang="zh">语音请示</span><span lang="en">Voice briefing</span></td><td class="wrap"><span lang="zh">代理的文字消息转为语音播报，Markdown 格式符号会被过滤，不会被读出。</span><span lang="en">The agent's text is read aloud; Markdown markup is stripped and never spoken.</span></td></tr>
+      <tr><td><span lang="zh">语音答复</span><span lang="en">Spoken replies</span></td><td class="wrap"><span lang="zh">用户的口头答复由本地模型转写为文字返回代理。</span><span lang="en">The user's spoken reply is transcribed locally and returned to the agent.</span></td></tr>
+      <tr><td><span lang="zh">按键答复</span><span lang="en">Keypad replies</span></td><td class="wrap"><span lang="zh">用户可按数字键答复；按键会立即中断正在播放的语音。</span><span lang="en">The user can answer with a key press, which cuts off any speech in progress.</span></td></tr>
+      <tr><td><span lang="zh">多轮对话</span><span lang="en">Multi-turn calls</span></td><td class="wrap"><span lang="zh">一通电话内可多次问答，代理也可在执行耗时操作前先告知用户。</span><span lang="en">A call can hold several exchanges, and the agent can give notice before a long-running step.</span></td></tr>
+      <tr><td><span lang="zh">线路互斥</span><span lang="en">Line sharing</span></td><td class="wrap"><span lang="zh">同一台电脑上的多个代理共用一条线路，同一时间只有一通电话，其余呼叫排队等待；进程异常退出时线路自动释放。</span><span lang="en">Agents on one computer share one line. One call at a time; others wait their turn, and the line frees itself if a process exits abnormally.</span></td></tr>
+      <tr><td><span lang="zh">自动挂断</span><span lang="en">Automatic hang-up</span></td><td class="wrap"><span lang="zh">代理 3 分钟无后续指令、代理进程退出、收到 Ctrl+C 或终止信号时，HiBoss 均会挂断电话。</span><span lang="en">HiBoss hangs up when the agent is silent for 3 minutes, when the agent process exits, and on Ctrl+C or a termination signal.</span></td></tr>
+      <tr><td><span lang="zh">内置 Tailscale</span><span lang="en">Built-in Tailscale</span></td><td class="wrap"><span lang="zh">可选。HiBoss 在进程内作为独立节点加入 tailnet，经 tailnet 呼叫 SIP 服务；本机无需安装或连接 Tailscale 客户端，也不影响本机其他程序的网络。</span><span lang="en">Optional. HiBoss joins the tailnet as its own node from inside the process and calls the SIP service through it. This computer needs no Tailscale client, and other programs' networking is untouched.</span></td></tr>
+      <tr><td><span lang="zh">增量更新</span><span lang="en">Incremental updates</span></td><td class="wrap"><span lang="zh">主程序与语音组件分别发布；语音组件未变化时，升级仅需下载主程序。</span><span lang="en">The program and the speech components ship separately; when the speech components are unchanged, an upgrade downloads only the program.</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="requirements">
+  <h2><span lang="zh">运行环境</span><span lang="en">Requirements</span></h2>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">项目</span><span lang="en">Item</span></th><th><span lang="zh">要求</span><span lang="en">Requirement</span></th></tr></thead>
+    <tbody>
+      <tr><td><span lang="zh">操作系统</span><span lang="en">Operating system</span></td><td class="wrap"><span lang="zh">macOS 12 及以上（Apple 芯片与 Intel）；Windows 10 / 11 x64</span><span lang="en">macOS 12 or later (Apple silicon and Intel); Windows 10 / 11 x64</span></td></tr>
+      <tr><td><span lang="zh">处理器</span><span lang="en">CPU</span></td><td class="wrap"><span lang="zh">无需独立显卡；建议 4 核及以上，以保证语音合成速度不低于实时播放</span><span lang="en">No GPU needed; 4 or more cores recommended so synthesis keeps up with playback</span></td></tr>
+      <tr><td><span lang="zh">磁盘空间</span><span lang="en">Disk space</span></td><td class="wrap"><span lang="zh">约 750 MB（语音组件约 700 MB；主程序 macOS 约 44 MB，Windows 约 23 MB）</span><span lang="en">About 750 MB (speech components about 700 MB; program about 44 MB on macOS, 23 MB on Windows)</span></td></tr>
+      <tr><td><span lang="zh">网络</span><span lang="en">Network</span></td><td class="wrap"><span lang="zh">本机可通过 UDP 访问 SIP 服务（默认端口 5060）及其 RTP 媒体端口；也可开启内置 Tailscale，经 tailnet 访问</span><span lang="en">UDP reachability from this computer to the SIP service (port 5060 by default) and its RTP media ports, or through a tailnet with the built-in Tailscale</span></td></tr>
+      <tr><td><span lang="zh">电话线路</span><span lang="en">Phone line</span></td><td class="wrap"><span lang="zh">一个可外呼的 SIP 账号</span><span lang="en">A SIP account that can place outbound calls</span></td></tr>
+      <tr><td><span lang="zh">AI 代理</span><span lang="en">AI agent</span></td><td class="wrap"><span lang="zh">支持 MCP 的代理；<code>hiboss install</code> 可自动配置 Claude Code、Codex、OpenCode</span><span lang="en">Any MCP-capable agent; <code>hiboss install</code> configures Claude Code, Codex and OpenCode automatically</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span lang="zh">已验证的 SIP 环境</span><span lang="en">Verified SIP environment</span></h3>
+  <p lang="zh">当前版本已在以下环境完成端到端验证：基于高通 MSM8916（骁龙 410）的 4G 上网卡，运行 dongie-ims，将 SIP 呼叫桥接为 SIM 卡的 VoLTE 通话。HiBoss 遵循标准 SIP 协议，但 Asterisk、FreeSWITCH、运营商或网络电话 SIP 账号等其他 SIP 服务尚未经过测试。</p>
+  <p lang="en">This release has been verified end to end on a Qualcomm MSM8916 (Snapdragon 410) 4G modem running dongie-ims, which bridges SIP calls to VoLTE calls on its SIM. HiBoss follows standard SIP, but other SIP services such as Asterisk, FreeSWITCH, carrier or VoIP SIP accounts have not been tested yet.</p>
+</section>
+
+<section id="deliverables">
+  <h2><span lang="zh">交付物清单</span><span lang="en">Deliverables</span></h2>
+  <p lang="zh">所有发布包均从 <a href="https://github.com/CplusHua/HiBoss-Releases/releases">HiBoss-Releases</a> 下载。主程序发布于 <code>v&lt;版本号&gt;</code>；语音组件按内容发布，内容标识为全部文件 SHA-256 摘要的前 12 位，内容不变时各版本共用同一语音组件。</p>
+  <p lang="en">All packages are downloaded from <a href="https://github.com/CplusHua/HiBoss-Releases/releases">HiBoss-Releases</a>. The program is released under <code>v&lt;version&gt;</code>. Speech components are released by content, identified by the first 12 hex digits of a SHA-256 digest over all their files, and shared by every version until their content changes.</p>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">发布包</span><span lang="en">Package</span></th><th><span lang="zh">平台</span><span lang="en">Platform</span></th><th><span lang="zh">内容</span><span lang="en">Contents</span></th><th><span lang="zh">发布位置</span><span lang="en">Release</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>hiboss-program-macos-universal.zip</code></td><td>macOS</td><td class="wrap"><span lang="zh">主程序（universal 二进制）、说明文档</span><span lang="en">Program (universal binary) and documents</span></td><td><code>v0.1.3</code></td></tr>
+      <tr><td><code>hiboss-voice-macos.zip</code></td><td>macOS</td><td class="wrap"><span lang="zh">sherpa-onnx 运行库、语音合成与识别模型、许可证</span><span lang="en">sherpa-onnx libraries, speech models and licenses</span></td><td><code>voice-e82e3c62c02a</code></td></tr>
+      <tr><td><code>hiboss-program-windows-x64.zip</code></td><td>Windows</td><td class="wrap"><span lang="zh">主程序 <code>hiboss.exe</code>、说明文档</span><span lang="en">Program <code>hiboss.exe</code> and documents</span></td><td><code>v0.1.3</code></td></tr>
+      <tr><td><code>hiboss-voice-windows-x64.zip</code></td><td>Windows</td><td class="wrap"><span lang="zh">sherpa-onnx 运行库、语音合成与识别模型、许可证</span><span lang="en">sherpa-onnx libraries, speech models and licenses</span></td><td><code>voice-windows-0b194de904b8</code></td></tr>
+    </tbody>
+  </table></div>
+  <p lang="zh">每个版本的发布说明中注明了配套的语音组件。每个文件的 SHA-256 校验值显示在 GitHub 发布页面上。</p>
+  <p lang="en">Each version's release notes name the matching speech components. The SHA-256 checksum of every file is shown on its GitHub release page.</p>
+</section>
+
+<section id="install">
+  <h2><span lang="zh">安装</span><span lang="en">Installation</span></h2>
+  <h3>macOS</h3>
+  <p lang="zh">通过 Homebrew 安装：</p>
+  <p lang="en">Install with Homebrew:</p>
+<pre>brew install cplushua/hiboss/hiboss</pre>
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li lang="zh">从 <a href="https://github.com/CplusHua/HiBoss-Releases/releases">HiBoss-Releases</a> 下载最新版本中的 <code>hiboss-program-windows-x64.zip</code>，以及该版本说明中注明的 <code>voice-windows-&lt;id&gt;</code> 中的 <code>hiboss-voice-windows-x64.zip</code>。</li>
+    <li lang="en">From <a href="https://github.com/CplusHua/HiBoss-Releases/releases">HiBoss-Releases</a>, download <code>hiboss-program-windows-x64.zip</code> from the latest version and <code>hiboss-voice-windows-x64.zip</code> from the <code>voice-windows-&lt;id&gt;</code> release its notes name.</li>
+    <li lang="zh">将两个压缩包解压到同一目录，推荐 <code>%LOCALAPPDATA%</code>。解压完成后的目录结构如下：</li>
+    <li lang="en">Extract both archives into the same folder, <code>%LOCALAPPDATA%</code> recommended. The result looks like this:</li>
+  </ol>
+<pre>%LOCALAPPDATA%\HiBoss\
+├── hiboss.exe
+├── README.md
+├── THIRD_PARTY_NOTICES.md
+└── voice\</pre>
+  <p lang="zh">以下命令中的 <code>hiboss</code> 在 Windows 上指 <code>%LOCALAPPDATA%\HiBoss\hiboss.exe</code>，也可将该目录加入 <code>PATH</code>。</p>
+  <p lang="en">On Windows, <code>hiboss</code> in the commands below means <code>%LOCALAPPDATA%\HiBoss\hiboss.exe</code>; you may also add that folder to <code>PATH</code>.</p>
+  <h3><span lang="zh">安装后验证</span><span lang="en">Verify the installation</span></h3>
+<pre><span class="c"># <span lang="zh">查看版本</span><span lang="en">Show the version</span></span>
+hiboss version
+
+<span class="c"># <span lang="zh">离线合成一段电话音质的语音，用于试听</span><span lang="en">Synthesize a telephone-quality sample offline to listen to</span></span>
+hiboss say "老板，新版本要不要先回滚？" test.wav</pre>
+</section>
+
+<section id="configure">
+  <h2><span lang="zh">配置</span><span lang="en">Configuration</span></h2>
+  <h3><span lang="zh">交互式配置</span><span lang="en">Interactive setup</span></h3>
+<pre>hiboss setup</pre>
+  <p lang="zh">按提示依次填写以下参数。保存后 HiBoss 会向 SIP 服务发送一次 OPTIONS 请求，确认线路可达。</p>
+  <p lang="en">Enter the following when prompted. After saving, HiBoss sends an OPTIONS request to confirm the SIP service is reachable.</p>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">参数</span><span lang="en">Setting</span></th><th><span lang="zh">说明</span><span lang="en">Description</span></th><th><span lang="zh">环境变量</span><span lang="en">Environment variable</span></th></tr></thead>
+    <tbody>
+      <tr><td><span lang="zh">Tailscale</span><span lang="en">Tailscale</span></td><td class="wrap"><span lang="zh">是否经内置 Tailscale 连接 SIP 服务，默认关闭；详见下文</span><span lang="en">Whether to reach the SIP service through the built-in Tailscale, off by default; see below</span></td><td><code>HIBOSS_TAILSCALE</code></td></tr>
+      <tr><td><span lang="zh">SIP 地址</span><span lang="en">SIP host</span></td><td class="wrap"><span lang="zh">SIP 服务的 IP 地址或主机名；开启 Tailscale 时填写其 tailnet IP</span><span lang="en">IP address or host name of the SIP service; its tailnet IP with Tailscale on</span></td><td><code>HIBOSS_SIP_HOST</code></td></tr>
+      <tr><td><span lang="zh">SIP 端口</span><span lang="en">SIP port</span></td><td class="wrap"><span lang="zh">默认 5060</span><span lang="en">5060 by default</span></td><td><code>HIBOSS_SIP_PORT</code></td></tr>
+      <tr><td><span lang="zh">SIP 账号</span><span lang="en">SIP user</span></td><td class="wrap"><span lang="zh">用于注册和外呼的账号</span><span lang="en">Account used to register and place calls</span></td><td><code>HIBOSS_SIP_USER</code></td></tr>
+      <tr><td><span lang="zh">SIP 密码</span><span lang="en">SIP password</span></td><td class="wrap"><span lang="zh">保存在 macOS 钥匙串或 Windows 凭据管理器中</span><span lang="en">Kept in the macOS Keychain or Windows Credential Manager</span></td><td><code>HIBOSS_SIP_PASSWORD</code></td></tr>
+      <tr><td><span lang="zh">被叫号码</span><span lang="en">Phone number</span></td><td class="wrap"><span lang="zh">接听请示电话的手机号码</span><span lang="en">The mobile number that receives the calls</span></td><td><code>HIBOSS_PHONE</code></td></tr>
+      <tr><td><span lang="zh">音色</span><span lang="en">Voice</span></td><td class="wrap"><span lang="zh">Kokoro 说话人编号，默认 50；仅支持环境变量设置</span><span lang="en">Kokoro speaker id, 50 by default; environment variable only</span></td><td><code>HIBOSS_SPEAKER</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span lang="zh">配置文件位置</span><span lang="en">Configuration file</span></h3>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">平台</span><span lang="en">Platform</span></th><th><span lang="zh">路径</span><span lang="en">Path</span></th></tr></thead>
+    <tbody>
+      <tr><td>macOS</td><td><code>~/Library/Application Support/HiBoss/config.json</code></td></tr>
+      <tr><td>Windows</td><td><code>%APPDATA%\HiBoss\config.json</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span lang="zh">环境变量</span><span lang="en">Environment variables</span></h3>
+  <p lang="zh">上表中的环境变量优先于 <code>hiboss setup</code> 保存的配置，可直接写入代理的 MCP 配置。使用环境变量时，SIP 密码以明文形式保存在代理的配置文件中。</p>
+  <p lang="en">The environment variables above take precedence over what <code>hiboss setup</code> saved and can be set directly in an agent's MCP configuration. With environment variables, the SIP password is stored in plain text in the agent's configuration file.</p>
+  <h3 id="tailscale"><span lang="zh">通过 Tailscale 连接</span><span lang="en">Connecting through Tailscale</span></h3>
+  <p lang="zh">SIP 服务不在本机所在局域网时，可在 <code>hiboss setup</code> 中开启内置 Tailscale。HiBoss 以 <code>hiboss-&lt;主机名&gt;</code> 为名作为独立节点加入 tailnet，SIP 信令与 RTP 语音均经该节点传输。本机不需要运行 Tailscale 客户端；已在运行时两者互不影响。</p>
+  <p lang="en">When the SIP service is not on this computer's local network, turn on the built-in Tailscale in <code>hiboss setup</code>. HiBoss joins the tailnet as its own node, named <code>hiboss-&lt;host name&gt;</code>, and carries SIP signalling and RTP audio through it. This computer needs no Tailscale client, and one already running is unaffected.</p>
+  <ol>
+    <li lang="zh">执行 <code>hiboss setup</code>，对 Tailscale 一项回答 <code>y</code>，SIP 地址填写 SIP 服务的 tailnet IP。</li>
+    <li lang="en">Run <code>hiboss setup</code>, answer <code>y</code> for Tailscale, and enter the SIP service's tailnet IP as the SIP host.</li>
+    <li lang="zh">首次登录时，HiBoss 打印一个登录链接；在浏览器中打开并批准该节点。登录成功后，HiBoss 显示自己的 tailnet IP 并检查线路。</li>
+    <li lang="en">On first login HiBoss prints a login link. Open it in a browser and approve the node. HiBoss then shows its tailnet IP and checks the line.</li>
+    <li lang="zh">此后每次通话时节点自动上线，通话结束即下线，无需再次登录。</li>
+    <li lang="en">From then on the node comes up for each call and goes down when the call ends, with no further login.</li>
+  </ol>
+  <p lang="zh">无人值守的环境可改用认证密钥：设置 <code>HIBOSS_TAILSCALE=1</code> 与 <code>HIBOSS_TS_AUTHKEY</code>，节点首次上线时自动登录。登录状态保存在配置目录下的 <code>tailscale</code> 子目录中，删除该目录后需重新登录。tailnet 自定义的 DERP 中继服务器同样适用。</p>
+  <p lang="en">For unattended machines, use an auth key instead: set <code>HIBOSS_TAILSCALE=1</code> and <code>HIBOSS_TS_AUTHKEY</code>, and the node logs in the first time it comes up. The login state is kept in the <code>tailscale</code> folder inside the configuration folder. Delete that folder and HiBoss has to log in again. Custom DERP relay servers set for the tailnet apply as well.</p>
+</section>
+
+<section id="agents">
+  <h2><span lang="zh">接入 AI 代理</span><span lang="en">Agent integration</span></h2>
+<pre><span class="c"># <span lang="zh">为本机已安装的全部代理注册 HiBoss</span><span lang="en">Register HiBoss with every agent installed on this computer</span></span>
+hiboss install
+
+<span class="c"># <span lang="zh">仅为指定代理注册</span><span lang="en">Register with specific agents only</span></span>
+hiboss install claude codex opencode
+
+<span class="c"># <span lang="zh">拨打一通测试电话</span><span lang="en">Place a test call</span></span>
+hiboss call</pre>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">代理</span><span lang="en">Agent</span></th><th><span lang="zh">参数</span><span lang="en">Argument</span></th><th><span lang="zh">修改的配置文件</span><span lang="en">File changed</span></th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code</td><td><code>claude</code></td><td><code>~/.claude.json</code></td></tr>
+      <tr><td>Codex</td><td><code>codex</code></td><td><code>~/.codex/config.toml</code></td></tr>
+      <tr><td>OpenCode</td><td><code>opencode</code></td><td><code>~/.config/opencode/opencode.json</code></td></tr>
+    </tbody>
+  </table></div>
+  <p lang="zh">修改前会自动备份原配置文件。注册完成后，新开启的代理会话即可使用 HiBoss。</p>
+  <p lang="en">Each file is backed up before it is changed. New agent sessions can use HiBoss once it is registered.</p>
+</section>
+
+<section id="mcp">
+  <h2><span lang="zh">MCP 接口</span><span lang="en">MCP interface</span></h2>
+  <p lang="zh">HiBoss 通过 MCP 的 <code>instructions</code> 向代理说明调用时机与通话中的表达规范。提供以下四个工具：</p>
+  <p lang="en">Through MCP <code>instructions</code>, HiBoss tells agents when to call and how to speak on the phone. It provides four tools:</p>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">工具</span><span lang="en">Tool</span></th><th><span lang="zh">参数</span><span lang="en">Parameters</span></th><th><span lang="zh">返回</span><span lang="en">Returns</span></th><th><span lang="zh">说明</span><span lang="en">Description</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>initiate_call</code></td><td><code>message</code></td><td><code>call_id</code>, <code>response</code></td><td class="wrap"><span lang="zh">拨号，接通后播报消息并返回用户答复</span><span lang="en">Dials, says the message once answered and returns the reply</span></td></tr>
+      <tr><td><code>continue_call</code></td><td><code>call_id</code>, <code>message</code></td><td><code>response</code></td><td class="wrap"><span lang="zh">在通话中继续播报并返回答复</span><span lang="en">Says more on the call and returns the reply</span></td></tr>
+      <tr><td><code>speak_to_user</code></td><td><code>call_id</code>, <code>message</code></td><td>—</td><td class="wrap"><span lang="zh">播报消息，不等待答复</span><span lang="en">Says the message without waiting for a reply</span></td></tr>
+      <tr><td><code>end_call</code></td><td><code>call_id</code>, <code>message</code><span lang="zh">（可选）</span><span lang="en"> (optional)</span></td><td>—</td><td class="wrap"><span lang="zh">播报结束语并挂断</span><span lang="en">Says a closing message and hangs up</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span lang="zh">通话时序参数</span><span lang="en">Call timing</span></h3>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">参数</span><span lang="en">Parameter</span></th><th><span lang="zh">取值</span><span lang="en">Value</span></th></tr></thead>
+    <tbody>
+      <tr><td><span lang="zh">等待接听</span><span lang="en">Ring timeout</span></td><td class="wrap"><span lang="zh">最长 1 分钟</span><span lang="en">Up to 1 minute</span></td></tr>
+      <tr><td><span lang="zh">等待开口</span><span lang="en">Reply start timeout</span></td><td class="wrap"><span lang="zh">每次播报结束后 20 秒</span><span lang="en">20 seconds after each prompt</span></td></tr>
+      <tr><td><span lang="zh">答复结束判定</span><span lang="en">End of reply</span></td><td class="wrap"><span lang="zh">停顿约 1 秒</span><span lang="en">About 1 second of silence</span></td></tr>
+      <tr><td><span lang="zh">空闲挂断</span><span lang="en">Idle hang-up</span></td><td class="wrap"><span lang="zh">代理 3 分钟无后续调用</span><span lang="en">3 minutes without a further call from the agent</span></td></tr>
+    </tbody>
+  </table></div>
+  <p lang="zh">用户未作答、按键答复或语音无法识别时，<code>response</code> 为括号形式的状态说明，例如“（用户没有回应）”。</p>
+  <p lang="en">When the user does not answer, presses a key, or cannot be understood, <code>response</code> is a status note in brackets, for example "（用户没有回应）" (no response).</p>
+</section>
+
+<section id="cli">
+  <h2><span lang="zh">命令行参考</span><span lang="en">CLI reference</span></h2>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">命令</span><span lang="en">Command</span></th><th><span lang="zh">说明</span><span lang="en">Description</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>hiboss setup</code></td><td class="wrap"><span lang="zh">配置 SIP 线路与被叫号码；开启 Tailscale 时完成登录</span><span lang="en">Configure the SIP line and the phone number, and log in to Tailscale when it is on</span></td></tr>
+      <tr><td><code>hiboss install [agent...]</code></td><td class="wrap"><span lang="zh">向代理注册 HiBoss，缺省为本机全部已安装代理</span><span lang="en">Register HiBoss with agents; all installed agents by default</span></td></tr>
+      <tr><td><code>hiboss uninstall [agent...]</code></td><td class="wrap"><span lang="zh">从代理中移除 HiBoss</span><span lang="en">Remove HiBoss from agents</span></td></tr>
+      <tr><td><code>hiboss call ["message"]</code></td><td class="wrap"><span lang="zh">拨打测试电话并打印识别结果</span><span lang="en">Place a test call and print what was heard</span></td></tr>
+      <tr><td><code>hiboss say "message" out.wav</code></td><td class="wrap"><span lang="zh">离线合成语音，不拨打电话</span><span lang="en">Synthesize speech offline without calling</span></td></tr>
+      <tr><td><code>hiboss mcp</code></td><td class="wrap"><span lang="zh">以 MCP 服务方式运行，由代理启动</span><span lang="en">Run as the MCP server; started by agents</span></td></tr>
+      <tr><td><code>hiboss version</code></td><td class="wrap"><span lang="zh">显示版本号</span><span lang="en">Show the version</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="maintenance">
+  <h2><span lang="zh">升级与卸载</span><span lang="en">Upgrade and removal</span></h2>
+  <h3><span lang="zh">升级</span><span lang="en">Upgrade</span></h3>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">平台</span><span lang="en">Platform</span></th><th><span lang="zh">操作</span><span lang="en">Steps</span></th></tr></thead>
+    <tbody>
+      <tr><td>macOS</td><td class="wrap"><code>brew upgrade</code></td></tr>
+      <tr><td>Windows</td><td class="wrap"><span lang="zh">下载新版本的主程序包并解压覆盖；仅当版本说明中的语音组件标识变化时，才需同时更新语音组件包。</span><span lang="en">Download the new program package and extract it over the old one. Replace the speech package too only when the release notes name a different speech component.</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3><span lang="zh">卸载</span><span lang="en">Removal</span></h3>
+<pre><span class="c"># <span lang="zh">1. 从全部代理中移除</span><span lang="en">1. Remove from all agents</span></span>
+hiboss uninstall
+
+<span class="c"># <span lang="zh">2. macOS：删除程序与语音组件</span><span lang="en">2. macOS: remove the program and speech components</span></span>
+brew uninstall cplushua/hiboss/hiboss cplushua/hiboss/hiboss-voice</pre>
+  <p lang="zh">Windows 上删除 <code>%LOCALAPPDATA%\HiBoss</code> 目录即可。如需清除配置，删除配置文件所在目录，并在钥匙串或凭据管理器中删除 HiBoss 的 SIP 密码条目。</p>
+  <p lang="en">On Windows, delete the <code>%LOCALAPPDATA%\HiBoss</code> folder. To clear the configuration as well, delete the folder holding the configuration file and remove the HiBoss SIP password from the Keychain or Credential Manager.</p>
+</section>
+
+<section id="security">
+  <h2><span lang="zh">安全与隐私</span><span lang="en">Security and privacy</span></h2>
+  <ul>
+    <li lang="zh">语音识别与语音合成均在本机运行，通话音频仅在本机与 SIP 服务之间传输，不上传任何云服务。</li>
+    <li lang="en">Speech recognition and synthesis run locally. Call audio travels only between this computer and the SIP service and is never uploaded to a cloud service.</li>
+    <li lang="zh">HiBoss 不收集任何使用数据，不包含遥测功能。</li>
+    <li lang="en">HiBoss collects no usage data and contains no telemetry.</li>
+    <li lang="zh">通过 <code>hiboss setup</code> 配置时，SIP 密码保存在操作系统的凭据存储中，不写入配置文件。</li>
+    <li lang="en">With <code>hiboss setup</code>, the SIP password is kept in the operating system's credential store, not in the configuration file.</li>
+    <li lang="zh">SIP 信令与 RTP 语音本身未加密。直连时建议仅在可信的局域网内使用；经内置 Tailscale 连接时，通话流量由 WireGuard 加密。</li>
+    <li lang="en">SIP signalling and RTP audio are not encrypted themselves. Connect directly only on a trusted local network; through the built-in Tailscale, call traffic is encrypted by WireGuard.</li>
+    <li lang="zh">内置 Tailscale 已关闭向 Tailscale 上传运行日志。配置目录下的 <code>tailscale</code> 子目录保存节点的登录凭据，应与 SIP 密码同等保护。</li>
+    <li lang="en">The built-in Tailscale does not upload its logs to Tailscale. The <code>tailscale</code> folder in the configuration folder holds the node's login credentials; protect it as you would the SIP password.</li>
+  </ul>
+</section>
+
+<section id="troubleshooting">
+  <h2><span lang="zh">故障排查</span><span lang="en">Troubleshooting</span></h2>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">现象</span><span lang="en">Symptom</span></th><th><span lang="zh">处理方法</span><span lang="en">Resolution</span></th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><span lang="zh">macOS 首次通话时提示访问本地网络</span><span lang="en">macOS asks for local network access on the first call</span></td><td class="wrap"><span lang="zh">选择允许。如曾拒绝，在“系统设置 → 隐私与安全性 → 本地网络”中为终端或代理应用开启。</span><span lang="en">Allow it. If you declined before, enable it for your terminal or agent app under System Settings → Privacy &amp; Security → Local Network.</span></td></tr>
+      <tr><td class="wrap"><span lang="zh"><code>hiboss setup</code> 提示 SIP 服务不可达</span><span lang="en"><code>hiboss setup</code> reports the SIP service is unreachable</span></td><td class="wrap"><span lang="zh">检查 SIP 地址与端口，确认本机与 SIP 服务之间的 UDP 未被防火墙拦截。</span><span lang="en">Check the SIP host and port, and make sure no firewall blocks UDP between this computer and the SIP service.</span></td></tr>
+      <tr><td class="wrap"><span lang="zh">提示 HiBoss 还没有登录 Tailscale</span><span lang="en">Says HiBoss is not logged in to Tailscale</span></td><td class="wrap"><span lang="zh">执行 <code>hiboss setup</code>，打开它打印的链接完成登录。需要查看 Tailscale 的连接过程时，设置 <code>HIBOSS_TAILSCALE_DEBUG=1</code>。</span><span lang="en">Run <code>hiboss setup</code> and open the link it prints. To see how Tailscale connects, set <code>HIBOSS_TAILSCALE_DEBUG=1</code>.</span></td></tr>
+      <tr><td class="wrap"><span lang="zh">代理中看不到 HiBoss 工具</span><span lang="en">The agent does not show the HiBoss tools</span></td><td class="wrap"><span lang="zh">执行 <code>hiboss install</code> 后需新开代理会话。</span><span lang="en">Start a new agent session after running <code>hiboss install</code>.</span></td></tr>
+      <tr><td class="wrap"><span lang="zh">接通后听不到声音或无法识别答复</span><span lang="en">No audio after answering, or replies are not recognized</span></td><td class="wrap"><span lang="zh">执行 <code>hiboss call</code> 检查线路；用 <code>hiboss say</code> 检查本机语音组件是否完整。</span><span lang="en">Run <code>hiboss call</code> to check the line, and <code>hiboss say</code> to check the local speech components.</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="licenses">
+  <h2><span lang="zh">第三方组件与许可</span><span lang="en">Third-party licenses</span></h2>
+  <p lang="zh">语音组件包含以下第三方软件与模型，均未经修改；许可证全文随语音组件分发，位于 <code>voice/licenses/</code>。</p>
+  <p lang="en">The speech components include the following third-party software and models, unmodified. Full license texts ship with them in <code>voice/licenses/</code>.</p>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">组件</span><span lang="en">Component</span></th><th><span lang="zh">用途</span><span lang="en">Purpose</span></th><th><span lang="zh">许可证</span><span lang="en">License</span></th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a> v2.0.4</td><td class="wrap"><span lang="zh">推理引擎</span><span lang="en">Inference engine</span></td><td>Apache-2.0</td></tr>
+      <tr><td><a href="https://github.com/microsoft/onnxruntime">ONNX Runtime</a></td><td class="wrap"><span lang="zh">推理引擎</span><span lang="en">Inference engine</span></td><td>MIT</td></tr>
+      <tr><td><a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">Kokoro-82M v1.1-zh</a></td><td class="wrap"><span lang="zh">语音合成</span><span lang="en">Speech synthesis</span></td><td>Apache-2.0</td></tr>
+      <tr><td><a href="https://github.com/FunAudioLLM/SenseVoice">SenseVoice Small</a></td><td class="wrap"><span lang="zh">语音识别，由阿里巴巴 FunASR 团队开发</span><span lang="en">Speech recognition, by Alibaba's FunASR team</span></td><td class="wrap"><a href="https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE">FunASR Model License 1.1</a></td></tr>
+    </tbody>
+  </table></div>
+  <p lang="zh">主程序内嵌 <a href="https://github.com/tailscale/tailscale">Tailscale</a> 的 tsnet 库（v1.106.6），用于内置 Tailscale 功能，许可证为 BSD-3-Clause，说明见主程序包中的 <code>THIRD_PARTY_NOTICES.md</code>。</p>
+  <p lang="en">The program embeds the tsnet library of <a href="https://github.com/tailscale/tailscale">Tailscale</a> (v1.106.6) for the built-in Tailscale, under the BSD-3-Clause license; see <code>THIRD_PARTY_NOTICES.md</code> in the program package.</p>
+</section>
+
+<section id="changelog">
+  <h2><span lang="zh">版本记录</span><span lang="en">Release history</span></h2>
+  <div class="table"><table>
+    <thead><tr><th><span lang="zh">版本</span><span lang="en">Version</span></th><th><span lang="zh">日期</span><span lang="en">Date</span></th><th><span lang="zh">变更</span><span lang="en">Changes</span></th></tr></thead>
+    <tbody>
+      <tr><td>0.1.3</td><td>2026-12-15</td><td class="wrap"><span lang="zh">新增内置 Tailscale：HiBoss 自行加入 tailnet 呼叫 SIP 服务，本机无需 Tailscale 客户端。挂断时等待 SIP 服务确认，确保手机端可靠挂断。</span><span lang="en">Built-in Tailscale: HiBoss joins the tailnet itself to call the SIP service, with no Tailscale client needed on this computer. Hang-up waits for the SIP service to confirm, so the phone reliably hangs up.</span></td></tr>
+      <tr><td>0.1.2</td><td>2026-12-13</td><td class="wrap"><span lang="zh">公开发布 Windows 版本，主程序与语音组件分别发布。</span><span lang="en">Windows packages published, with the program and speech components released separately.</span></td></tr>
+      <tr><td>0.1.1</td><td>2026-12-13</td><td class="wrap"><span lang="zh">Homebrew 安装改为通过固定路径定位语音组件，升级后无需重新注册代理。</span><span lang="en">Homebrew installs locate the speech components through a stable path, so agents need no re-registration after an upgrade.</span></td></tr>
+      <tr><td>0.1.0</td><td>2026-12-13</td><td class="wrap"><span lang="zh">首个版本：MCP 服务、内置 SIP 用户代理、本地语音识别与合成，支持 macOS 与 Windows；提供 Homebrew 安装。</span><span lang="en">First release: MCP server, built-in SIP user agent, local speech recognition and synthesis on macOS and Windows; Homebrew installation.</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p>© 2026 CplusHua · <a href="../"><span lang="zh">首页</span><span lang="en">Home</span></a> · <a href="https://github.com/CplusHua/HiBoss-Releases">HiBoss-Releases</a> · <a href="https://github.com/CplusHua/homebrew-hiboss">homebrew-hiboss</a></p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var titles = { zh: "HiBoss 产品说明", en: "HiBoss product documentation" };
+  function set(lang) {
+    root.dataset.lang = lang;
+    root.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = titles[lang];
+  }
+  set(root.dataset.lang);
+  document.getElementById("lang").addEventListener("click", function () {
+    var lang = root.dataset.lang === "zh" ? "en" : "zh";
+    set(lang);
+    try { localStorage.setItem("hiboss-lang", lang); } catch (e) {}
+  });
+
+  var links = {};
+  document.querySelectorAll("#toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      document.querySelectorAll("#toc a.on").forEach(function (a) { a.classList.remove("on"); });
+      if (links[e.target.id]) links[e.target.id].classList.add("on");
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("section[id]").forEach(function (s) { spy.observe(s); });
+})();
+</script>
+</body>
+</html>
